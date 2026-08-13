@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<title>ABC Go: Let's Go Camping!</title>
+<style>
+:root{
+  --night:#16233F; --night2:#22335C; --gold:#E8B04B; --gold-l:#F6CE7A;
+  --terra:#C1502E; --terra-l:#E07A52; --cream:#FFF6E8; --sand:#F2D8A7; --ink:#2A2118;
+  --brand:#FF7D00;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-user-select:none;user-select:none}
+html,body{height:100%}
+body{
+  font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
+  background:radial-gradient(1200px 700px at 50% -10%,#2A3D6B 0%,var(--night) 55%,#0E1730 100%);
+  display:flex;align-items:center;justify-content:center;min-height:100vh;color:var(--ink);overflow:hidden
+}
+#app{width:1120px;flex:none;transform-origin:center center}
+header{display:flex;align-items:center;justify-content:space-between;padding:8px 6px 8px}
+.page-info{display:flex;align-items:center;gap:14px;color:#D9E2F5}
+#pageNum{font-weight:700;font-size:15px;letter-spacing:.5px;background:rgba(255,255,255,.10);padding:4px 12px;border-radius:20px}
+#secName{font-size:15px;font-weight:600;color:var(--gold-l);letter-spacing:1.2px;text-transform:uppercase}
+.brand{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.94);
+  padding:4px 16px 4px 6px;border-radius:20px;box-shadow:0 2px 12px rgba(0,0,0,.35)}
+.brand i{width:24px;height:24px;border-radius:50%;background:var(--brand);color:#fff;font-style:normal;
+  font-weight:800;font-size:12.5px;display:flex;align-items:center;justify-content:center}
+.brand b{color:var(--brand);font-size:16px;letter-spacing:.3px}
+#stage{
+  position:relative;width:1080px;aspect-ratio:16/9;margin:0 auto;
+  border-radius:20px;overflow:hidden;background:var(--cream);
+  box-shadow:0 18px 60px rgba(0,0,0,.55),0 0 0 1px rgba(246,206,122,.25);
+}
+.slide{position:absolute;inset:0;display:none;animation:fadein .45s ease}
+.slide.active{display:block}
+@keyframes fadein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(22,35,63,.15) 0%,rgba(22,35,63,0) 35%,rgba(22,35,63,.55) 100%)}
+.editable{outline:none;-webkit-user-select:text;user-select:text;border-bottom:2px dashed rgba(232,176,75,.7);
+  min-width:60px;padding:2px 4px;border-radius:4px}
+.editable:focus{background:#FFF3D6}
+.editable:empty:before{content:attr(data-ph);color:#B39A6B;font-weight:500}
+
+/* cover / story / ending */
+.cover-title{position:absolute;left:0;right:0;top:15%;text-align:center;color:#fff}
+.cover-title h1{font-size:62px;line-height:1.08;font-weight:800;letter-spacing:2px;
+  text-shadow:0 4px 24px rgba(22,35,63,.8),0 0 46px rgba(232,176,75,.65)}
+.cover-title p{margin-top:16px;font-size:21px;letter-spacing:3px;color:var(--gold-l);
+  text-shadow:0 2px 12px rgba(22,35,63,.9);text-transform:uppercase;font-weight:600}
+.cover-kicker{position:absolute;left:0;right:0;bottom:9%;text-align:center;color:#FDF3DC;
+  font-size:16px;letter-spacing:1px;text-shadow:0 2px 10px rgba(22,35,63,.9)}
+.story-line{position:absolute;left:50%;bottom:10%;transform:translateX(-50%);display:flex;align-items:center;gap:16px;
+  background:rgba(22,35,63,.78);padding:16px 34px;border-radius:50px;box-shadow:0 8px 30px rgba(0,0,0,.4);max-width:88%}
+.story-line .txt{font-size:26px;font-weight:800;color:#FFF3D6;letter-spacing:.3px;white-space:nowrap}
+.snd{width:52px;height:52px;border:none;border-radius:50%;cursor:pointer;font-size:24px;flex:none;
+  background:linear-gradient(140deg,var(--gold) 0%,var(--terra-l) 100%);
+  box-shadow:0 4px 14px rgba(193,80,46,.4);transition:transform .15s}
+.snd:hover{transform:scale(1.1)}
+.snd:active{transform:scale(.95)}
+
+/* generic panel */
+.panel{position:absolute;inset:0;padding:26px 40px;display:flex;flex-direction:column;
+  background:linear-gradient(160deg,#FFF9EC 0%,var(--cream) 45%,#F7E3BC 100%)}
+.panel h2{font-size:32px;color:var(--night);font-weight:800;letter-spacing:.5px}
+.instr{display:flex;align-items:center;gap:16px;justify-content:center}
+
+/* device check (static) */
+.dev-grid{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:20px;align-content:center;padding:14px 70px}
+.dev-card{display:flex;align-items:center;gap:16px;background:#fff;border-radius:18px;padding:20px 22px;
+  box-shadow:0 6px 18px rgba(42,33,24,.14),inset 0 0 0 3px rgba(232,176,75,.3)}
+.dev-card .di{font-size:38px;flex:none}
+.dev-card b{display:block;font-size:20px;color:var(--night);font-weight:800}
+.dev-card p{font-size:15px;color:#7A6444;margin-top:3px;font-weight:600}
+
+/* hook page */
+.hook-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+.hook-q{display:flex;align-items:center;gap:16px;font-size:37px;font-weight:800;color:var(--night);max-width:900px}
+.hook-promise{font-size:26px;font-weight:800;color:var(--terra)}
+.hook-sub{font-size:18px;color:#7A6444;font-weight:600;max-width:760px}
+.hook-big{font-size:66px;font-weight:800;color:var(--night);line-height:1.12;letter-spacing:1px}
+.hook-big .hl{color:var(--terra)}
+.hook-chal{font-size:36px;font-weight:800;color:var(--terra);letter-spacing:1px}
+.hook-rule{font-size:16px;color:#7A6444;font-weight:700;letter-spacing:3px;text-transform:uppercase}
+.hook-sent{font-size:25px;font-weight:800;color:var(--night);letter-spacing:.5px;
+  background:linear-gradient(140deg,var(--gold-l) 0%,var(--gold) 100%);padding:12px 40px;border-radius:44px;
+  box-shadow:0 6px 20px rgba(193,80,46,.38);margin-top:2px}
+.hook-sent b{color:var(--terra)}
+
+/* vowel sound tag (learn pages) */
+.sound-tag{align-self:center;margin-top:4px;font-size:22px;font-weight:800;color:var(--night);
+  background:linear-gradient(140deg,var(--gold-l) 0%,var(--gold) 100%);padding:10px 32px;border-radius:36px;
+  box-shadow:0 5px 16px rgba(193,80,46,.35);letter-spacing:.5px}
+.sound-tag b{color:var(--terra)}
+
+/* two sounds page */
+.ts-cols{flex:1;display:flex;gap:26px;align-items:stretch;justify-content:center;padding:12px 50px}
+.ts-col{flex:1;background:#fff;border-radius:20px;padding:16px 22px;
+  box-shadow:0 6px 18px rgba(42,33,24,.14),inset 0 0 0 3px rgba(232,176,75,.3);
+  display:flex;flex-direction:column}
+.ts-col h3{font-size:30px;color:var(--terra);font-weight:800;text-align:center;margin-bottom:12px}
+.ts-col h3 small{display:block;font-size:15px;color:#7A6444;font-weight:700;margin-top:2px}
+.ts-words{flex:1;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-content:center}
+
+/* sound sort game */
+.sort-wrap{position:absolute;inset:0;padding:22px 36px;display:flex;flex-direction:column;
+  background:linear-gradient(160deg,#FFF9EC 0%,var(--cream) 45%,#F7E3BC 100%)}
+.sort-head{display:flex;align-items:center;justify-content:space-between}
+.sort-head h2{font-size:28px;color:var(--night);font-weight:800}
+.sort-head .stars-row{margin:0}
+.sort-head .st{font-size:32px}
+.sboxes{display:flex;gap:30px;justify-content:center;margin-top:14px}
+.sbox{width:320px;border-radius:18px;background:rgba(255,255,255,.75);box-shadow:inset 0 0 0 3px rgba(232,176,75,.5);
+  padding:10px;display:flex;flex-direction:column;transition:box-shadow .2s}
+.sbox h3{text-align:center;font-size:28px;color:var(--terra);font-weight:800;margin-bottom:6px}
+.sbox .dz{flex:1;min-height:150px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;justify-content:center;
+  border-radius:12px;padding:6px}
+.sbox.over{box-shadow:inset 0 0 0 4px var(--terra),0 0 24px rgba(193,80,46,.35)}
+.stray{flex:1;display:flex;align-items:center;justify-content:center;gap:18px;margin-top:10px;flex-wrap:wrap}
+.schip2{width:112px;height:112px;border-radius:18px;cursor:grab;
+  background:radial-gradient(circle at 50% 38%,#FFFFFF 0%,var(--sand) 100%);
+  box-shadow:0 6px 18px rgba(42,33,24,.2),inset 0 0 0 3px rgba(232,176,75,.4);
+  display:flex;align-items:center;justify-content:center;transition:transform .15s}
+.schip2:hover{transform:translateY(-5px)}
+.schip2.sel{box-shadow:0 0 0 4px var(--terra),0 6px 18px rgba(42,33,24,.2);transform:translateY(-5px)}
+.schip2 img{width:78%;height:78%;object-fit:contain;pointer-events:none}
+.schip2.inbox{width:62px;height:62px;cursor:default;box-shadow:0 3px 8px rgba(42,33,24,.15),inset 0 0 0 2px #2EA05A}
+.sort-banner{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(0);z-index:6;text-align:center;
+  background:linear-gradient(140deg,var(--gold) 0%,var(--terra-l) 100%);color:var(--night);
+  font-size:32px;font-weight:800;padding:20px 50px;border-radius:46px;
+  box-shadow:0 12px 40px rgba(193,80,46,.5);transition:transform .4s cubic-bezier(.2,.9,.3,1.4)}
+.sort-banner.show{transform:translate(-50%,-50%) scale(1)}
+.sort-banner small{display:block;font-size:17px;font-weight:700;margin-top:4px}
+.hook-cards{display:flex;gap:18px;margin-top:14px}
+.hook-card{width:230px;background:#fff;border-radius:18px;padding:16px 14px;
+  box-shadow:0 6px 18px rgba(42,33,24,.14),inset 0 0 0 3px rgba(232,176,75,.3)}
+.hook-card .hi{font-size:34px}
+.hook-card b{display:block;font-size:17.5px;color:var(--night);font-weight:800;margin-top:6px}
+.hook-card p{font-size:13.5px;color:#7A6444;margin-top:3px;font-weight:600}
+
+/* meet your teacher */
+.tch-card{width:640px;margin:14px auto 0;background:#fff;border-radius:22px;padding:26px 34px;
+  box-shadow:0 10px 30px rgba(42,33,24,.16),inset 0 0 0 3px rgba(232,176,75,.35);
+  display:flex;flex-direction:column;gap:16px}
+.tch-hello{font-size:26px;font-weight:800;color:var(--night);text-align:center}
+.tch-hello b{color:var(--terra)}
+.tch-row{display:flex;align-items:baseline;gap:16px}
+.tch-row b{width:150px;flex:none;font-size:17px;color:var(--terra);font-weight:800;text-align:right}
+.tch-row .editable{flex:1;font-size:18px;color:var(--ink);font-weight:600}
+
+/* key points */
+.kp-cols{flex:1;display:flex;gap:26px;align-items:stretch;justify-content:center;padding:10px 30px}
+.kp-col{flex:1;background:#fff;border-radius:18px;padding:16px 22px;
+  box-shadow:0 6px 18px rgba(42,33,24,.14),inset 0 0 0 3px rgba(232,176,75,.3)}
+.kp-col h3{font-size:20px;color:var(--terra);font-weight:800;margin-bottom:12px}
+.kp-words{display:flex;flex-wrap:wrap;gap:10px}
+.kp-exp{font-size:19px;font-weight:700;color:var(--night);padding:8px 0;border-bottom:1px dashed #E5D3A8}
+.kp-exp:last-child{border-bottom:none}
+.kp-cando{margin:0 auto 4px;background:linear-gradient(140deg,var(--gold) 0%,var(--terra-l) 100%);
+  color:var(--night);font-size:20px;font-weight:700;padding:12px 34px;border-radius:40px;
+  box-shadow:0 6px 20px rgba(193,80,46,.4)}
+
+/* feedback (3 blocks) */
+.fb-sub{text-align:center;font-size:16px;color:#7A6444;font-weight:600;margin-top:6px}
+.fb2{flex:1;display:flex;flex-direction:column;gap:14px;justify-content:center;padding:4px 90px}
+.fb-block{background:#fff;border-radius:16px;padding:13px 22px;
+  box-shadow:0 5px 16px rgba(42,33,24,.14),inset 0 0 0 3px rgba(232,176,75,.3)}
+.fb-head{display:flex;align-items:center;justify-content:space-between}
+.fb-head b{font-size:19px;color:var(--night);font-weight:800}
+.fb-stars{display:flex;gap:8px}
+.fb-stars .fst{font-size:28px;color:#C9B48A;cursor:pointer;transition:all .2s}
+.fb-stars .fst.lit{color:var(--gold);text-shadow:0 0 14px rgba(232,176,75,.9);transform:scale(1.12)}
+.fb-line{margin-top:8px;font-size:17.5px;font-weight:600;color:var(--ink);width:100%}
+
+/* CEFR reference */
+.cefr-tag{align-self:center;background:var(--night);color:var(--gold-l);font-size:12px;font-weight:700;
+  letter-spacing:1.5px;text-transform:uppercase;padding:4px 14px;border-radius:20px;margin-bottom:2px}
+.cefr-sub{text-align:center;font-size:13.5px;color:#7A6444;font-weight:600;margin-top:2px}
+.cefr-tbl{flex:1;min-height:0;display:flex;flex-direction:column;gap:5px;justify-content:center;padding:4px 70px}
+.cefr-lv{display:flex;align-items:center;gap:12px;background:#fff;border-radius:10px;padding:4px 14px;
+  box-shadow:0 3px 10px rgba(42,33,24,.12)}
+.cefr-lv b{width:38px;flex:none;font-size:15px;font-weight:800;color:var(--terra)}
+.cefr-lv p{font-size:13.5px;font-weight:600;color:var(--night);line-height:1.3}
+.cefr-fit{text-align:center;font-size:14.5px;font-weight:700;color:var(--night);padding-bottom:2px}
+.cefr-fit b{color:var(--terra)}
+
+/* learn pages */
+.learn{position:absolute;inset:0;padding:22px 40px;display:flex;flex-direction:column;
+  background:linear-gradient(160deg,#FFF9EC 0%,var(--cream) 45%,#F7E3BC 100%)}
+.learn h2{font-size:28px;color:var(--night);font-weight:800;text-align:center}
+.learn-cards{flex:1;display:flex;align-items:center;justify-content:center;gap:56px}
+.vcard{width:300px;text-align:center;cursor:pointer;transition:transform .18s}
+.vcard:hover{transform:translateY(-6px)}
+.vcard .pic{height:250px;border-radius:22px;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 38%,#FFFFFF 0%,var(--sand) 100%);
+  box-shadow:0 8px 24px rgba(42,33,24,.18),inset 0 0 0 3px rgba(232,176,75,.35)}
+.vcard .pic img{width:74%;height:80%;object-fit:contain;pointer-events:none}
+.vcard .word{margin-top:12px;font-size:36px;font-weight:800;color:var(--night);letter-spacing:1px}
+.vcard .word .red{color:var(--terra)}
+.vcard.big{width:420px}
+.vcard.big .pic{height:330px}
+.vcard.big .word{font-size:50px;margin-top:16px}
+.sent-bar{display:flex;align-items:center;justify-content:center;gap:14px;padding:6px 0 4px}
+.sent-frame{font-size:30px;font-weight:800;color:var(--night);background:#fff;padding:12px 30px;border-radius:40px;
+  box-shadow:0 5px 18px rgba(42,33,24,.15)}
+.sent-frame .blank{display:inline-block;min-width:110px;text-align:center;color:var(--terra);
+  border-bottom:4px solid var(--gold)}
+.sent-chips{display:flex;gap:10px}
+.wchip{border:none;cursor:pointer;font-family:inherit;font-size:20px;font-weight:800;color:var(--night);
+  padding:10px 20px;border-radius:30px;background:linear-gradient(140deg,var(--gold-l) 0%,var(--gold) 100%);
+  box-shadow:0 4px 12px rgba(193,80,46,.3);transition:transform .15s}
+.wchip:hover{transform:scale(1.08)}
+
+/* pack game */
+.pack{position:absolute;inset:0;display:flex;flex-direction:column;
+  background:linear-gradient(160deg,#FFF9EC 0%,var(--cream) 45%,#F7E3BC 100%)}
+.pack-head{display:flex;align-items:center;justify-content:space-between;padding:18px 36px 0}
+.pack-head h2{font-size:28px;color:var(--night);font-weight:800}
+.pack-count{font-size:20px;font-weight:800;color:var(--night);background:#fff;padding:8px 22px;border-radius:30px;
+  box-shadow:0 4px 14px rgba(42,33,24,.15)}
+.pack-count b{color:var(--terra);font-size:24px}
+.pack-mid{flex:1;display:flex;align-items:center;justify-content:center;gap:40px;padding:4px 36px}
+.bagzone{width:340px;height:340px;border-radius:26px;position:relative;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 40%,#FFFFFF 0%,var(--sand) 100%);
+  box-shadow:0 10px 30px rgba(42,33,24,.2),inset 0 0 0 4px rgba(193,80,46,.4);transition:box-shadow .2s,transform .2s}
+.bagzone.over{box-shadow:0 0 0 6px var(--terra),0 10px 30px rgba(193,80,46,.4);transform:scale(1.03)}
+.bagzone img{width:82%;height:82%;object-fit:contain}
+.gear{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.gitem{width:130px;height:130px;border-radius:18px;cursor:grab;
+  background:radial-gradient(circle at 50% 38%,#FFFFFF 0%,var(--sand) 100%);
+  box-shadow:0 6px 18px rgba(42,33,24,.2),inset 0 0 0 3px rgba(232,176,75,.4);
+  display:flex;align-items:center;justify-content:center;transition:transform .3s,opacity .3s}
+.gitem:hover{transform:translateY(-5px)}
+.gitem img{width:76%;height:76%;object-fit:contain;pointer-events:none}
+.gitem.packed{transform:scale(0);opacity:0;pointer-events:none}
+.pack-hint{text-align:center;font-size:16px;color:#8A6A3B;font-weight:600;padding-bottom:14px}
+.stars{position:absolute;inset:0;display:none;align-items:center;justify-content:center;pointer-events:none;z-index:6}
+.stars.show{display:flex}
+.stars .burst{font-size:120px;animation:burst 1.2s ease infinite}
+.stars .msg{position:absolute;left:50%;top:38%;transform:translateX(-50%);
+  background:linear-gradient(140deg,var(--gold) 0%,var(--terra-l) 100%);color:var(--night);
+  font-size:34px;font-weight:800;padding:18px 50px;border-radius:46px;letter-spacing:1px;
+  box-shadow:0 12px 40px rgba(193,80,46,.5);animation:pop .5s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes burst{0%,100%{transform:scale(1) rotate(-6deg)}50%{transform:scale(1.25) rotate(6deg)}}
+@keyframes pop{from{transform:translateX(-50%) scale(0)}to{transform:translateX(-50%) scale(1)}}
+
+/* unpack listen & click */
+.unpack{position:absolute;inset:0;padding:22px 40px;display:flex;flex-direction:column;
+  background:linear-gradient(160deg,#FFF9EC 0%,var(--cream) 45%,#F7E3BC 100%)}
+.unpack h2{font-size:28px;color:var(--night);font-weight:800;text-align:center}
+.listen-big{align-self:center;margin:12px 0;border:none;cursor:pointer;font-family:inherit;
+  display:flex;align-items:center;gap:12px;font-size:22px;font-weight:800;color:var(--night);
+  padding:14px 40px;border-radius:44px;background:linear-gradient(140deg,var(--gold-l) 0%,var(--gold) 100%);
+  box-shadow:0 6px 20px rgba(193,80,46,.4);transition:transform .15s}
+.listen-big:hover{transform:scale(1.05)}
+.ugrid{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-content:center;padding:0 40px 10px}
+.ucard{position:relative;height:165px;border-radius:18px;cursor:pointer;
+  background:radial-gradient(circle at 50% 38%,#FFFFFF 0%,var(--sand) 100%);
+  box-shadow:0 6px 18px rgba(42,33,24,.16),inset 0 0 0 3px rgba(232,176,75,.3);
+  display:flex;align-items:center;justify-content:center;transition:transform .18s}
+.ucard:hover{transform:translateY(-4px)}
+.ucard img{width:64%;height:80%;object-fit:contain;pointer-events:none}
+.ucard.right{box-shadow:0 6px 20px rgba(46,160,90,.5),inset 0 0 0 5px #2EA05A}
+.ucard.right::after{content:"✓";position:absolute;top:8px;right:10px;width:36px;height:36px;background:#2EA05A;
+  color:#fff;border-radius:50%;font-size:21px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.shake{animation:shake .45s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-12px)}40%{transform:translateX(10px)}60%{transform:translateX(-7px)}80%{transform:translateX(5px)}}
+
+/* say sentence page */
+.say{position:absolute;inset:0}
+.say-ui{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px}
+.say-title{font-size:30px;font-weight:800;color:#FFF3D6;text-shadow:0 2px 14px rgba(22,35,63,.9);
+  display:flex;align-items:center;gap:14px}
+.bubble{position:relative;background:#FFFDF6;border-radius:26px;padding:18px 44px;
+  font-size:38px;font-weight:800;color:var(--night);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.bubble .blank{display:inline-block;min-width:130px;text-align:center;color:var(--terra);border-bottom:5px solid var(--gold)}
+.bubble::after{content:"";position:absolute;left:60px;bottom:-18px;width:34px;height:34px;background:#FFFDF6;
+  border-radius:6px;transform:rotate(45deg)}
+.say-item{width:180px;height:180px;border-radius:22px;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 38%,#FFFFFF 0%,var(--sand) 100%);
+  box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 0 0 3px rgba(232,176,75,.4)}
+.say-item img{width:76%;height:76%;object-fit:contain}
+.say-ctrl{display:flex;align-items:center;gap:16px}
+.say-score{font-size:19px;font-weight:800;color:#FFF3D6;background:rgba(22,35,63,.75);padding:9px 22px;border-radius:30px}
+.say-score b{color:var(--gold-l);font-size:24px}
+.rbtn{border:none;cursor:pointer;font-family:inherit;font-weight:800;transition:transform .15s;
+  box-shadow:0 5px 16px rgba(0,0,0,.35)}
+.rbtn:hover{transform:scale(1.1)}
+.judge2 button{width:60px;height:60px;border-radius:50%;font-size:28px;color:#fff}
+.judge2{display:flex;gap:14px}
+.jok2{background:#2EA05A}.jno2{background:#C94F3D}
+.next-item{padding:13px 34px;border-radius:36px;font-size:18px;letter-spacing:1px;color:var(--night);
+  background:linear-gradient(140deg,var(--gold-l) 0%,var(--gold) 100%)}
+
+/* stars row (challenge) */
+.stars-row{display:flex;gap:14px;justify-content:center}
+.st{font-size:46px;color:#6B5A3E;transition:transform .3s,color .3s;text-shadow:0 2px 8px rgba(0,0,0,.35)}
+.st.lit{color:var(--gold);transform:scale(1.22);text-shadow:0 0 20px rgba(232,176,75,.95)}
+.chal-banner{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(0);z-index:6;text-align:center;
+  background:linear-gradient(140deg,var(--gold) 0%,var(--terra-l) 100%);color:var(--night);
+  font-size:32px;font-weight:800;padding:20px 50px;border-radius:46px;
+  box-shadow:0 12px 40px rgba(193,80,46,.5);transition:transform .4s cubic-bezier(.2,.9,.3,1.4)}
+.chal-banner.show{transform:translate(-50%,-50%) scale(1)}
+
+/* unlock wall */
+.wall{position:absolute;inset:0;padding:20px 40px;display:flex;flex-direction:column;
+  background:linear-gradient(160deg,#FFF9EC 0%,var(--cream) 45%,#F7E3BC 100%)}
+.wall h2{font-size:26px;color:var(--night);font-weight:800;text-align:center}
+.wall-grid{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-content:center;padding:6px 20px}
+.wcard{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:8px 14px;cursor:pointer;
+  box-shadow:0 5px 16px rgba(42,33,24,.14),inset 0 0 0 2px rgba(232,176,75,.35);transition:transform .15s}
+.wcard:hover{transform:scale(1.04)}
+.wcard img{width:64px;height:64px;object-fit:contain}
+.wcard span{font-size:24px;font-weight:800;color:var(--night)}
+.wcard span .red{color:var(--terra)}
+.wall-sent{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding-bottom:4px}
+.schip{border:none;cursor:pointer;font-family:inherit;font-size:16.5px;font-weight:700;color:var(--night);
+  padding:8px 16px;border-radius:24px;background:linear-gradient(140deg,var(--gold-l) 0%,var(--gold) 100%);
+  box-shadow:0 3px 10px rgba(193,80,46,.3);transition:transform .15s}
+.schip:hover{transform:scale(1.06)}
+
+/* ---------- v3.5 campfire games ---------- */
+/* whack-a-mole */
+.whack-field{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px 44px;align-content:center;padding:0 64px 10px}
+.hole{position:relative;height:158px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;border-radius:18px}
+.hole::after{content:"";position:absolute;bottom:6px;left:50%;transform:translateX(-50%);width:152px;height:30px;border-radius:50%;
+  background:radial-gradient(ellipse at center,#3A2B18 0%,#241A0E 72%);box-shadow:inset 0 4px 9px rgba(0,0,0,.65)}
+.mole{position:relative;z-index:1;width:122px;height:122px;margin-bottom:14px;border:none;border-radius:20px;cursor:pointer;font-family:inherit;
+  background:radial-gradient(circle at 50% 34%,#FFFFFF 0%,var(--sand) 100%);
+  box-shadow:0 8px 22px rgba(42,33,24,.22),inset 0 0 0 3px rgba(232,176,75,.45);
+  display:flex;align-items:center;justify-content:center;
+  transform:translateY(135%);transition:transform .38s cubic-bezier(.2,.9,.3,1.25)}
+.mole.up{transform:translateY(0)}
+.mole img{width:76%;height:76%;object-fit:contain;pointer-events:none}
+.mole.whacked{box-shadow:0 8px 26px rgba(46,160,90,.55),inset 0 0 0 5px #2EA05A;pointer-events:none}
+.mole.whacked::after{content:"✓";position:absolute;top:-12px;right:-12px;width:40px;height:40px;background:#2EA05A;color:#fff;
+  border-radius:50%;font-size:23px;font-weight:800;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 3px 10px rgba(46,160,90,.5)}
+/* balloon pop */
+.bp-head{display:flex;align-items:center;justify-content:space-between;padding:2px 44px}
+.bp-head .stars-row{margin:0}
+.bp-head .st{font-size:34px}
+.bp-note{font-size:19px;font-weight:800;color:var(--terra)}
+.bp-score{font-size:18px;font-weight:800;color:var(--night);background:#fff;padding:8px 20px;border-radius:26px;
+  box-shadow:0 4px 14px rgba(42,33,24,.15)}
+.bp-score b{color:var(--terra);font-size:22px}
+.bpop-field{flex:1;position:relative;margin:2px 26px 8px}
+.bloon{position:absolute;width:128px;border:none;background:transparent;cursor:pointer;font-family:inherit;
+  display:flex;flex-direction:column;align-items:center;animation:bob 3s ease-in-out infinite}
+.bloon .bl-body{width:118px;height:126px;border-radius:50% 50% 50% 50%/56% 56% 44% 44%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  box-shadow:inset -8px -10px 18px rgba(0,0,0,.16),0 8px 18px rgba(42,33,24,.22)}
+.bloon::after{content:"";width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;
+  border-top:12px solid rgba(0,0,0,.22);margin-top:-2px}
+.bloon img{width:52px;height:52px;object-fit:contain;pointer-events:none}
+.bloon span{font-size:17px;font-weight:800;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.45);pointer-events:none}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+.bloon.pop{animation:none;transition:transform .22s ease,opacity .22s ease;transform:scale(1.65);opacity:0;pointer-events:none}
+/* spin & say wheel */
+.gw-wrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:60px;
+  background:linear-gradient(160deg,#FFF9EC 0%,var(--cream) 45%,#F7E3BC 100%)}
+.gw-title{position:absolute;top:20px;left:0;right:0}
+.gw-box{position:relative;width:368px;height:368px;margin-top:30px;flex:none}
+.gwheel{position:absolute;inset:0;border-radius:50%;transition:transform 4.2s cubic-bezier(.15,.85,.25,1);
+  background:conic-gradient(var(--gold) 0 51.43deg,var(--terra-l) 51.43deg 102.86deg,var(--night2) 102.86deg 154.29deg,
+    var(--gold-l) 154.29deg 205.72deg,var(--terra) 205.72deg 257.15deg,var(--night) 257.15deg 308.58deg,#3FA796 308.58deg 360deg);
+  box-shadow:0 14px 44px rgba(42,33,24,.35),inset 0 0 0 10px #FFF3D6}
+.gseg{position:absolute;left:50%;top:50%;width:100px;height:100px;margin:-50px 0 0 -50px;
+  transform:rotate(calc(var(--i)*51.4286deg)) translateY(-116px);display:flex;align-items:center;justify-content:center}
+.gseg .in{transform:rotate(calc(var(--i)*-51.4286deg));transition:transform .3s}
+.gseg img{width:62px;height:62px;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
+.gseg.hit .in{transform:rotate(calc(var(--i)*-51.4286deg)) scale(1.35)}
+.gw-box .pointer{position:absolute;left:50%;top:-14px;transform:translateX(-50%);z-index:3;
+  width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;
+  border-top:30px solid var(--terra);filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+.gw-box .wheel-hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:70px;height:70px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#FFF3D6 0%,var(--gold) 70%);box-shadow:0 4px 14px rgba(42,33,24,.4);z-index:2}
+.gw-right{display:flex;flex-direction:column;align-items:center;gap:16px;margin-top:30px}
+.gw-bubble{font-size:29px;padding:14px 32px}
+.gw-bubble .blank{min-width:120px}
+.gw-spin{border:none;cursor:pointer;font-family:inherit;font-size:22px;font-weight:800;letter-spacing:2px;color:var(--night);
+  padding:15px 58px;border-radius:44px;background:linear-gradient(140deg,var(--gold) 0%,var(--terra-l) 100%);
+  box-shadow:0 6px 20px rgba(193,80,46,.45);transition:transform .15s}
+.gw-spin:hover{transform:scale(1.06)}
+.gw-spin:disabled{opacity:.5;cursor:default;transform:none}
+.gw-right .stars-row .st{font-size:38px}
+
+/* nav + hint + teacher guide */
+.nav{display:flex;justify-content:center;gap:26px;padding:10px 0 2px}
+.nav button{border:none;cursor:pointer;font-family:inherit;font-size:17px;font-weight:800;letter-spacing:2px;
+  padding:11px 44px;border-radius:36px;color:var(--night);
+  background:linear-gradient(140deg,var(--gold-l) 0%,var(--gold) 100%);
+  box-shadow:0 5px 16px rgba(232,176,75,.4);transition:transform .15s,opacity .2s}
+.nav button:hover{transform:scale(1.05)}
+.nav button:disabled{opacity:.35;cursor:default;transform:none}
+.hintbar{text-align:center;font-size:12.5px;color:#8FA0C8;letter-spacing:1px;padding:3px 0 5px;font-weight:600}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="page-info"><span id="pageNum">1 / 27</span><span id="secName">Before We Start</span></div>
+    <div class="brand"><i>51</i><b>51Talk</b></div>
+  </header>
+
+  <main id="stage">
+
+    <!-- p1 device check (static) -->
+    <section class="slide active" data-sec="Before We Start">
+      <div class="panel">
+        <div class="instr"><button class="snd" data-audio="assets/audio/check.mp3?v=20260813d">🔊</button>
+          <h2>Before We Start</h2></div>
+        <div class="dev-grid">
+          <div class="dev-card"><span class="di">🎙️</span><div><b>Check your sound</b><p>Make sure the microphone works clearly.</p></div></div>
+          <div class="dev-card"><span class="di">📷</span><div><b>Turn on your camera</b><p>Sit in a quiet place with good lighting.</p></div></div>
+          <div class="dev-card"><span class="di">📶</span><div><b>Stable connection</b><p>Test your internet before class.</p></div></div>
+          <div class="dev-card"><span class="di">📝</span><div><b>Get your tools</b><p>Paper and pen, ready to speak.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- p2 hook -->
+    <section class="slide" data-sec="Today's Mission">
+      <div class="panel">
+        <div class="hook-wrap">
+          <div class="hook-big">25 Minutes.<br>7 Words.<br><span class="hl">2 Sounds.</span></div>
+          <div class="hook-chal">Are you in?</div>
+          <div class="hook-sent">🎯 Today's magic sentence: <b>"I take my ___."</b></div>
+          <div class="hook-rule">No Arabic. No fear. Just English.</div>
+          <div class="hook-cards">
+            <div class="hook-card"><span class="hi">🎒</span><b>7 camping words</b><p>From cap to pen</p></div>
+            <div class="hook-card"><span class="hi">🗣️</span><b>"I take my …"</b><p>One magic sentence</p></div>
+            <div class="hook-card"><span class="hi">🔥</span><b>Campfire talk</b><p>Say it by the fire</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- p3 cover -->
+    <section class="slide" data-sec="Cover">
+      <img class="bg" src="assets/cover.jpg?v=20260813d" alt="Desert camp at dusk">
+      <div class="shade"></div>
+      <div class="cover-title"><h1>Let's Go Camping!</h1><p>Pack it · Say it · Take it</p></div>
+      <div class="cover-kicker">Seven things in my bag · One magic sentence</div>
+    </section>
+
+    <!-- p5 story open -->
+    <section class="slide" data-sec="Story · Let's Pack!">
+      <img class="bg" src="assets/room.jpg?v=20260813d" alt="Packing in the room">
+      <div class="shade"></div>
+      <div class="story-line">
+        <button class="snd" data-audio="assets/audio/intro.mp3?v=20260813d">🔊</button>
+        <span class="txt">Tomorrow we go camping! Let's pack!</span>
+      </div>
+    </section>
+
+    <!-- p6 learn cap -->
+    <section class="slide learn-slide" data-sec="New Words 1/7">
+      <div class="learn">
+        <h2>What is in the bag?</h2>
+        <div class="learn-cards">
+          <div class="vcard big" data-audio="assets/audio/word_cap.mp3?v=20260813d">
+            <div class="pic"><img src="assets/cap.png?v=20260813d" alt="cap"></div>
+            <div class="word">c<span class="red">a</span>p</div>
+          </div>
+        </div>
+        <div class="sound-tag" data-audio="assets/audio/sound_a.m4a?v=20260813d">a says <b>/æ/</b></div>
+        <div class="sent-bar">
+          <div class="sent-frame">I take my <span class="blank">___</span>.</div>
+          <div class="sent-chips">
+            <button class="wchip" data-word="cap" data-audio="assets/audio/sent_cap.mp3?v=20260813d">cap</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- p7 learn bag -->
+    <section class="slide learn-slide" data-sec="New Words 2/7">
+      <div class="learn">
+        <h2>What is in the bag?</h2>
+        <div class="learn-cards">
+          <div class="vcard big" data-audio="assets/audio/word_bag.mp3?v=20260813d">
+            <div class="pic"><img src="assets/bag.png?v=20260813d" alt="bag"></div>
+            <div class="word">b<span class="red">a</span>g</div>
+          </div>
+        </div>
+        <div class="sound-tag" data-audio="assets/audio/sound_a.m4a?v=20260813d">a says <b>/æ/</b></div>
+        <div class="sent-bar">
+          <div class="sent-frame">I take my <span class="blank">___</span>.</div>
+          <div class="sent-chips">
+            <button class="wchip" data-word="bag" data-audio="assets/audio/sent_bag.mp3?v=20260813d">bag</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- p8 learn mat -->
+    <section class="slide learn-slide" data-sec="New Words 3/7">
+      <div class="learn">
+        <h2>What is in the bag?</h2>
+        <div class="learn-cards">
+          <div class="vcard big" data-audio="assets/audio/word_mat.mp3?v=20260813d">
+            <div class="pic"><img src="assets/mat.png?v=20260813d" alt="mat"></div>
+            <div class="word">m<span class="red">a</span>t</div>
+          </div>
+        </div>
+        <div class="sound-tag" data-audio="assets/audio/sound_a.m4a?v=20260813d">a says <b>/æ/</b></div>
+        <div class="sent-bar">
+          <div class="sent-frame">I take my <span class="blank">___</span>.</div>
+          <div class="sent-chips">
+            <button class="wchip" data-word="mat" data-audio="assets/audio/sent_mat.mp3?v=20260813d">mat</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- p9 learn map -->
+    <section class="slide learn-slide" data-sec="New Words 4/7">
+      <div class="learn">
+        <h2>What is in the bag?</h2>
+        <div class="learn-cards">
+          <div class="vcard big" data-audio="assets/audio/word_map.mp3?v=20260813d">
+            <div class="pic"><img src="assets/map.png?v=20260813d" alt="map"></div>
+            <div class="word">m<span class="red">a</span>p</div>
+          </div>
+        </div>
+        <div class="sound-tag" data-audio="assets/audio/sound_a.m4a?v=20260813d">a says <b>/æ/</b></div>
+        <div class="sent-bar">
+          <div class="sent-frame">I take my <span class="blank">___</span>.</div>
+          <div class="sent-chips">
+            <button class="wchip" data-word="map" data-audio="assets/audio/sent_map.mp3?v=20260813d">map</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- p10 learn pan -->
+    <section class="slide learn-slide" data-sec="New Words 5/7">
+      <div class="learn">
+        <h2>What is in the bag?</h2>
+        <div class="learn-cards">
+          <div class="vcard big" data-audio="assets/audio/word_pan.mp3?v=20260813d">
+            <div class="pic"><img src="assets/pan.png?v=20260813d" alt="pan"></div>
+            <div class="word">p<span class="red">a</span>n</div>
+          </div>
+        </div>
+        <div class="sound-tag" data-audio="assets/audio/sound_a.m4a?v=20260813d">a says <b>/æ/</b></div>
+        <div class="sent-bar">
+          <div class="sent-frame">I take my <span class="blank">___</span>.</div>
+          <div class="sent-chips">
+            <button class="wchip" data-word="pan" data-audio="assets/audio/sent_pan.mp3?v=20260813d">pan</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- p11 learn net -->
+    <section class="slide learn-slide" data-sec="New Words 6/7">
+      <div class="learn">
+        <h2>What is in the bag?</h2>
+        <div class="learn-cards">
+          <div class="vcard big" data-audio="assets/audio/word_net.mp3?v=20260813d">
+            <div class="pic"><img src="assets/net.png?v=20260813d" alt="net"></div>
+            <div class="word">n<span class="red">e</span>t</div>
+          </div>
+        </div>
+        <div class="sound-tag" data-audio="assets/audio/sound_e.m4a?v=20260813d">e says <b>/e/</b></div>
+        <div class="sent-bar">
+          <div class="sent-frame">I take my <span class="blank">___</span>.</div>
+          <div class="sent-chips">
+            <button class="wchip" data-word="net" data-audio="assets/audio/sent_net.mp3?v=20260813d">net</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- p12 learn pen -->
+    <section class="slide learn-slide" data-sec="New Words 7/7">
+      <div class="learn">
+        <h2>What is in the bag?</h2>
+        <div class="learn-cards">
+          <div class="vcard big" data-audio="assets/audio/word_pen.mp3?v=20260813d">
+            <div class="pic"><img src="assets/pen.png?v=20260813d" alt="pen"></div>
+            <div class="word">p<span class="red">e</span>n</div>
+          </div>
+        </div>
+        <div class="sound-tag" data-audio="assets/audio/sound_e.m4a?v=20260813d">e says <b>/e/</b></div>
+        <div class="sent-bar">
+          <div class="sent-frame">I take my <span class="blank">___</span>.</div>
+          <div class="sent-chips">
+            <button class="wchip" data-word="pen" data-audio="assets/audio/sent_pen.mp3?v=20260813d">pen</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- p13 two sounds -->
+    <section class="slide" data-sec="Two Sounds">
+      <div class="panel">
+        <div class="instr"><h2>Two sounds today</h2></div>
+        <div class="ts-cols">
+          <div class="ts-col">
+            <h3>a says /æ/<small>five words</small></h3>
+            <div class="sound-tag" data-audio="assets/audio/sound_a.m4a?v=20260813d"><b>/æ/</b></div>
+            <div class="ts-words">
+              <div class="wcard" data-audio="assets/audio/word_cap.mp3?v=20260813d"><img src="assets/cap.png?v=20260813d" alt=""><span>c<span class="red">a</span>p</span></div>
+              <div class="wcard" data-audio="assets/audio/word_bag.mp3?v=20260813d"><img src="assets/bag.png?v=20260813d" alt=""><span>b<span class="red">a</span>g</span></div>
+              <div class="wcard" data-audio="assets/audio/word_mat.mp3?v=20260813d"><img src="assets/mat.png?v=20260813d" alt=""><span>m<span class="red">a</span>t</span></div>
+              <div class="wcard" data-audio="assets/audio/word_map.mp3?v=20260813d"><img src="assets/map.png?v=20260813d" alt=""><span>m<span class="red">a</span>p</span></div>
+              <div class="wcard" data-audio="assets/audio/word_pan.mp3?v=20260813d"><img src="assets/pan.png?v=20260813d" alt=""><span>p<span class="red">a</span>n</span></div>
+            </div>
+          </div>
+          <div class="ts-col">
+            <h3>e says /e/<small>two words</small></h3>
+            <div class="sound-tag" data-audio="assets/audio/sound_e.m4a?v=20260813d"><b>/e/</b></div>
+            <div class="ts-words">
+              <div class="wcard" data-audio="assets/audio/word_net.mp3?v=20260813d"><img src="assets/net.png?v=20260813d" alt=""><span>n<span class="red">e</span>t</span></div>
+              <div class="wcard" data-audio="assets/audio/word_pen.mp3?v=20260813d"><img src="assets/pen.png?v=20260813d" alt=""><span>p<span class="red">e</span>n</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- p14 pack game -->
+    <section class="slide" data-sec="Game · Pack My Bag!">
+      <div class="pack">
+        <div class="pack-head"><h2>Pack my bag!</h2><div class="pack-count">Packed: <b>0</b> / 7</div></div>
+        <div class="pack-mid">
+          <div class="bagzone" id="bagzone"><img src="assets/bag.png?v=20260813d" alt="bag"></div>
+          <div class="gear">
+            <div class="gitem" draggable="true" data-word="cap"><img src="assets/cap.png?v=20260813d" alt=""></div>
+            <div class="gitem" draggable="true" data-word="bag"><img src="assets/bag.png?v=20260813d" alt=""></div>
+            <div class="gitem" draggable="true" data-word="mat"><img src="assets/mat.png?v=20260813d" alt=""></div>
+            <div class="gitem" draggable="true" data-word="map"><img src="assets/map.png?v=20260813d" alt=""></div>
+            <div class="gitem" draggable="true" data-word="net"><img src="assets/net.png?v=20260813d" alt=""></div>
+            <div class="gitem" draggable="true" data-word="pan"><img src="assets/pan.png?v=20260813d" alt=""></div>
+            <div class="gitem" draggable="true" data-word="pen"><img src="assets/pen.png?v=20260813d" alt=""></div>
+          </div>
+        </div>
+        <div class="pack-hint">Drag or click each thing to pack it — and say the sentence!</div>
+        <div class="stars" id="stars"><span class="burst">🌟</span><div class="msg">All packed! Great job! 🎉</div></div>
+      </div>
+    </section>
+
+    <!-- p10 road -->
+    <section class="slide" data-sec="On the Road">
+      <img class="bg" src="assets/road.jpg?v=20260813d" alt="Desert road at sunset">
+      <div class="shade"></div>
+      <div class="story-line">
+        <button class="snd" data-audio="assets/audio/letsgo.mp3?v=20260813d">🔊</button>
+        <span class="txt">Let's go!</span>
+      </div>
+    </section>
+
+    <!-- p11 arrive camp -->
+    <section class="slide" data-sec="Arrive at Camp">
+      <img class="bg" src="assets/camp_night.jpg?v=20260813d" alt="Night campsite">
+      <div class="shade"></div>
+      <div class="story-line">
+        <button class="snd" data-audio="assets/audio/arrive.mp3?v=20260813d">🔊</button>
+        <span class="txt">We are here! Let's check the bag.</span>
+      </div>
+    </section>
+
+    <!-- p12 unpack listen & click -->
+    <section class="slide" data-sec="Check the Bag">
+      <div class="unpack">
+        <h2>Listen and click — what is in the bag?</h2>
+        <button class="listen-big" id="listenBig">🔊 Listen</button>
+        <div class="ugrid">
+          <div class="ucard" data-word="map"><img src="assets/map.png?v=20260813d" alt=""></div>
+          <div class="ucard" data-word="cap"><img src="assets/cap.png?v=20260813d" alt=""></div>
+          <div class="ucard" data-word="pan"><img src="assets/pan.png?v=20260813d" alt=""></div>
+          <div class="ucard" data-word="net"><img src="assets/net.png?v=20260813d" alt=""></div>
+          <div class="ucard" data-word="bag"><img src="assets/bag.png?v=20260813d" alt=""></div>
+          <div class="ucard" data-word="mat"><img src="assets/mat.png?v=20260813d" alt=""></div>
+          <div class="ucard" data-word="pen"><img src="assets/pen.png?v=20260813d" alt=""></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- p13 say sentence -->
+    <section class="slide" data-sec="Say the Sentence">
+      <img class="bg" src="assets/camp_night.jpg?v=20260813d" alt="Campfire night">
+      <div class="shade"></div>
+      <div class="say-ui">
+        <div class="say-item" id="sayItem"><img src="assets/cap.png?v=20260813d" alt=""></div>
+        <div class="bubble">I take my <span class="blank">___</span>.</div>
+        <div class="say-ctrl">
+          <div class="say-score">Score: <b>0</b></div>
+          <div class="judge2"><button class="rbtn jok2">✓</button><button class="rbtn jno2">✗</button></div>
+          <button class="rbtn next-item" id="nextItem">NEXT ›</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- p14 unlock wall -->
+    <section class="slide" data-sec="My Unlock List">
+      <div class="wall">
+        <h2>Look what I can say today! 🏕️</h2>
+        <div class="wall-grid">
+          <div class="wcard" data-audio="assets/audio/word_cap.mp3?v=20260813d"><img src="assets/cap.png?v=20260813d" alt=""><span>c<span class="red">a</span>p</span></div>
+          <div class="wcard" data-audio="assets/audio/word_bag.mp3?v=20260813d"><img src="assets/bag.png?v=20260813d" alt=""><span>b<span class="red">a</span>g</span></div>
+          <div class="wcard" data-audio="assets/audio/word_mat.mp3?v=20260813d"><img src="assets/mat.png?v=20260813d" alt=""><span>m<span class="red">a</span>t</span></div>
+          <div class="wcard" data-audio="assets/audio/word_map.mp3?v=20260813d"><img src="assets/map.png?v=20260813d" alt=""><span>m<span class="red">a</span>p</span></div>
+          <div class="wcard" data-audio="assets/audio/word_net.mp3?v=20260813d"><img src="assets/net.png?v=20260813d" alt=""><span>n<span class="red">e</span>t</span></div>
+          <div class="wcard" data-audio="assets/audio/word_pan.mp3?v=20260813d"><img src="assets/pan.png?v=20260813d" alt=""><span>p<span class="red">a</span>n</span></div>
+          <div class="wcard" data-audio="assets/audio/word_pen.mp3?v=20260813d"><img src="assets/pen.png?v=20260813d" alt=""><span>p<span class="red">e</span>n</span></div>
+        </div>
+        <div class="wall-sent">
+          <button class="schip" data-audio="assets/audio/sent_cap.mp3?v=20260813d">I take my cap.</button>
+          <button class="schip" data-audio="assets/audio/sent_bag.mp3?v=20260813d">I take my bag.</button>
+          <button class="schip" data-audio="assets/audio/sent_mat.mp3?v=20260813d">I take my mat.</button>
+          <button class="schip" data-audio="assets/audio/sent_map.mp3?v=20260813d">I take my map.</button>
+          <button class="schip" data-audio="assets/audio/sent_net.mp3?v=20260813d">I take my net.</button>
+          <button class="schip" data-audio="assets/audio/sent_pan.mp3?v=20260813d">I take my pan.</button>
+          <button class="schip" data-audio="assets/audio/sent_pen.mp3?v=20260813d">I take my pen.</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- sound sort game -->
+    <section class="slide ssort" data-sec="Game · Sound Sort">
+      <div class="sort-wrap">
+        <div class="sort-head"><h2>Sound sort: /æ/ or /e/?</h2><div class="stars-row"><span class="st">★</span><span class="st">★</span><span class="st">★</span></div></div>
+        <div class="sboxes">
+          <div class="sbox" data-sound="a"><h3>a = /æ/</h3><div class="dz"></div></div>
+          <div class="sbox" data-sound="e"><h3>e = /e/</h3><div class="dz"></div></div>
+        </div>
+        <div class="stray">
+          <div class="schip2" draggable="true" data-word="cap" data-sound="a"><img src="assets/cap.png?v=20260813d" alt=""></div>
+          <div class="schip2" draggable="true" data-word="net" data-sound="e"><img src="assets/net.png?v=20260813d" alt=""></div>
+          <div class="schip2" draggable="true" data-word="bag" data-sound="a"><img src="assets/bag.png?v=20260813d" alt=""></div>
+          <div class="schip2" draggable="true" data-word="pen" data-sound="e"><img src="assets/pen.png?v=20260813d" alt=""></div>
+          <div class="schip2" draggable="true" data-word="map" data-sound="a"><img src="assets/map.png?v=20260813d" alt=""></div>
+          <div class="schip2" draggable="true" data-word="pan" data-sound="a"><img src="assets/pan.png?v=20260813d" alt=""></div>
+          <div class="schip2" draggable="true" data-word="mat" data-sound="a"><img src="assets/mat.png?v=20260813d" alt=""></div>
+        </div>
+        <div class="sort-banner">All sorted! 🎉<small>You hear the two sounds!</small></div>
+      </div>
+    </section>
+
+    <!-- p20 whack-a-mole -->
+    <section class="slide whack" data-sec="Game · Whack-a-Mole" data-whack="cap,bag,mat,map,pan,net,pen" data-rounds="4">
+      <div class="panel">
+        <div class="instr"><button class="snd" data-audio="assets/audio/game_whack.mp3?v=20260813d">🔊</button>
+          <h2>The moles took our things — whack them!</h2></div>
+        <div class="stars-row" style="margin:2px 0 0"><span class="st">★</span><span class="st">★</span><span class="st">★</span><span class="st">★</span></div>
+        <button class="listen-big wlisten" style="margin:6px auto 2px">🔊 Listen</button>
+        <div class="whack-field">
+          <div class="hole"><button class="mole"><img src="assets/cap.png?v=20260813d" alt=""></button></div>
+          <div class="hole"><button class="mole"><img src="assets/bag.png?v=20260813d" alt=""></button></div>
+          <div class="hole"><button class="mole"><img src="assets/mat.png?v=20260813d" alt=""></button></div>
+          <div class="hole"><button class="mole"><img src="assets/map.png?v=20260813d" alt=""></button></div>
+          <div class="hole"><button class="mole"><img src="assets/pan.png?v=20260813d" alt=""></button></div>
+          <div class="hole"><button class="mole"><img src="assets/net.png?v=20260813d" alt=""></button></div>
+        </div>
+        <div class="sort-banner">Mole master! 🎉<small>You saved the camping gear!</small></div>
+      </div>
+    </section>
+
+    <!-- p21 balloon pop -->
+    <section class="slide bpop" data-sec="Game · Balloon Pop">
+      <div class="panel">
+        <div class="instr"><button class="snd" data-audio="assets/audio/game_pop.mp3?v=20260813d">🔊</button>
+          <h2>Balloon pop!</h2></div>
+        <div class="bp-head">
+          <div class="stars-row"><span class="st">★</span><span class="st">★</span></div>
+          <div class="bp-note">Round 1 · Pop the /æ/ balloons!</div>
+          <div class="bp-score">Popped: <b>0</b></div>
+        </div>
+        <div class="bpop-field"></div>
+        <div class="sort-banner">Balloon master! 🎉<small>You hear /æ/ and /e/!</small></div>
+      </div>
+    </section>
+
+    <!-- p22 spin & say wheel -->
+    <section class="slide gowheel" data-sec="Game · Spin &amp; Say">
+      <div class="gw-wrap">
+        <div class="instr gw-title"><button class="snd" data-audio="assets/audio/game_spin.mp3?v=20260813d">🔊</button>
+          <h2>Spin and say!</h2></div>
+        <div class="gw-box">
+          <div class="wheel gwheel" id="gwheel">
+            <div class="seg gseg" style="--i:0"><div class="in"><img src="assets/cap.png?v=20260813d" alt=""></div></div>
+            <div class="seg gseg" style="--i:1"><div class="in"><img src="assets/bag.png?v=20260813d" alt=""></div></div>
+            <div class="seg gseg" style="--i:2"><div class="in"><img src="assets/mat.png?v=20260813d" alt=""></div></div>
+            <div class="seg gseg" style="--i:3"><div class="in"><img src="assets/map.png?v=20260813d" alt=""></div></div>
+            <div class="seg gseg" style="--i:4"><div class="in"><img src="assets/pan.png?v=20260813d" alt=""></div></div>
+            <div class="seg gseg" style="--i:5"><div class="in"><img src="assets/net.png?v=20260813d" alt=""></div></div>
+            <div class="seg gseg" style="--i:6"><div class="in"><img src="assets/pen.png?v=20260813d" alt=""></div></div>
+          </div>
+          <div class="pointer"></div>
+          <div class="wheel-hub"></div>
+        </div>
+        <div class="gw-right">
+          <div class="bubble gw-bubble">I take my <span class="blank">___</span>.</div>
+          <button class="gw-spin" id="gwSpin">SPIN</button>
+          <div class="judge2"><button class="rbtn jok2 gw-ok">✓</button><button class="rbtn jno2 gw-no">✗</button></div>
+          <div class="stars-row"><span class="st">★</span><span class="st">★</span><span class="st">★</span></div>
+        </div>
+        <div class="sort-banner">Wheel champion! 🎉<small>Three sentences by the fire!</small></div>
+      </div>
+    </section>
+
+    <!-- p15 mini challenge -->
+    <section class="slide" data-sec="Mini Challenge">
+      <img class="bg" src="assets/camp_night.jpg?v=20260813d" alt="Campfire night">
+      <div class="shade"></div>
+      <div class="say-ui">
+        <div class="say-title"><button class="snd" data-audio="assets/audio/challenge.mp3?v=20260813d">🔊</button>Mini Challenge: Say It!</div>
+        <div class="stars-row"><span class="st">★</span><span class="st">★</span><span class="st">★</span></div>
+        <div class="say-item" id="chalItem"><img src="assets/mat.png?v=20260813d" alt=""></div>
+        <div class="bubble">I take my <span class="blank">___</span>.</div>
+        <div class="say-ctrl">
+          <div class="judge2"><button class="rbtn jok2" id="chalOk">✓</button><button class="rbtn jno2" id="chalNo">✗</button></div>
+        </div>
+        <div class="chal-banner" id="chalBanner">3 Stars! You did it! 🌟</div>
+      </div>
+    </section>
+
+    <!-- p16 today's key points -->
+    <section class="slide" data-sec="Today's Key Points">
+      <div class="panel">
+        <div class="instr"><h2>Today's key points</h2></div>
+        <div class="kp-cols">
+          <div class="kp-col">
+            <h3>🎯 New words</h3>
+            <div class="kp-words">
+              <button class="wchip" data-audio="assets/audio/word_cap.mp3?v=20260813d">cap</button>
+              <button class="wchip" data-audio="assets/audio/word_bag.mp3?v=20260813d">bag</button>
+              <button class="wchip" data-audio="assets/audio/word_mat.mp3?v=20260813d">mat</button>
+              <button class="wchip" data-audio="assets/audio/word_map.mp3?v=20260813d">map</button>
+              <button class="wchip" data-audio="assets/audio/word_net.mp3?v=20260813d">net</button>
+              <button class="wchip" data-audio="assets/audio/word_pan.mp3?v=20260813d">pan</button>
+              <button class="wchip" data-audio="assets/audio/word_pen.mp3?v=20260813d">pen</button>
+            </div>
+          </div>
+          <div class="kp-col">
+            <h3>💬 New expressions</h3>
+            <div class="kp-exp">"I take my …"</div>
+            <div class="kp-exp">"Let's go!"</div>
+            <div class="kp-exp">"Let's check the bag."</div>
+            <div class="kp-exp">Sounds: a = /æ/ · e = /e/</div>
+          </div>
+        </div>
+        <div class="kp-cando">Now you can: <b>pack your bag and say 7 camping words in English.</b></div>
+      </div>
+    </section>
+
+    <!-- p17 teacher feedback -->
+    <section class="slide" data-sec="Teacher Feedback">
+      <div class="panel">
+        <div class="instr"><button class="snd" data-audio="assets/audio/feedback.mp3?v=20260813d">🔊</button>
+          <h2>Teacher feedback</h2></div>
+        <p class="fb-sub">Review what the student mastered, and pick one clear next step.</p>
+        <div class="fb2">
+          <div class="fb-block">
+            <div class="fb-head"><b>📚 Strengths</b>
+              <div class="fb-stars"><span class="fst">★</span><span class="fst">★</span><span class="fst">★</span></div>
+            </div>
+            <div class="editable fb-line" contenteditable="true" data-ph="What did the student use confidently?"></div>
+          </div>
+          <div class="fb-block">
+            <div class="fb-head"><b>💡 Areas to improve</b></div>
+            <div class="editable fb-line" contenteditable="true" data-ph="Pick one short, doable goal."></div>
+          </div>
+          <div class="fb-block">
+            <div class="fb-head"><b>🚀 Learning suggestions</b></div>
+            <div class="editable fb-line" contenteditable="true">Practice "I take my …" with your school bag.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- p18 CEFR reference -->
+    <section class="slide" data-sec="CEFR Reference">
+      <div class="panel">
+        <div class="cefr-tag">Reference · visible for teacher</div>
+        <div class="instr"><h2>CEFR reference</h2></div>
+        <p class="cefr-sub">CEFR levels and key abilities</p>
+        <div class="cefr-tbl">
+          <div class="cefr-lv"><b>C2</b><p>Understands virtually everything with ease; summarizes and expresses ideas precisely.</p></div>
+          <div class="cefr-lv"><b>C1</b><p>Understands complex texts and implicit meaning; communicates flexibly and effectively.</p></div>
+          <div class="cefr-lv"><b>B2</b><p>Understands main ideas of complex texts; communicates fluently and interacts naturally.</p></div>
+          <div class="cefr-lv"><b>B1</b><p>Understands familiar topics; handles many situations and describes experiences.</p></div>
+          <div class="cefr-lv"><b>A2</b><p>Understands common expressions and simple information; communicates in routine tasks.</p></div>
+          <div class="cefr-lv"><b>A1</b><p>Understands basic phrases; introduces oneself and answers simple questions slowly.</p></div>
+          <div class="cefr-lv"><b style="width:78px">Pre-A1</b><p>Recognises letters and their sounds; understands and says single everyday words.</p></div>
+        </div>
+        <div class="cefr-fit">Lesson fit: <b>This lesson mainly targets Pre-A1 to A1: everyday words and one sentence frame.</b></div>
+      </div>
+    </section>
+
+    <!-- p19 ending -->
+    <section class="slide" data-sec="See You Next Time!">
+      <img class="bg" src="assets/camp_night.jpg?v=20260813d" alt="Campfire night">
+      <div class="shade"></div>
+      <div class="cover-title"><h1 style="font-size:54px">See You Next Time!</h1>
+        <p>You did a great job!</p></div>
+      <div class="cover-kicker"><button class="snd" data-audio="assets/audio/ending.mp3?v=20260813d" style="vertical-align:middle">🔊</button>
+        &nbsp;Next stop: more camping fun!</div>
+    </section>
+
+  </main>
+
+  <div class="nav">
+    <button id="btnBack">‹ BACK</button>
+    <button id="btnNext">NEXT ›</button>
+  </div>
+  <div class="hintbar">← → navigate · F fullscreen</div>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+  var cur = 0;
+  var pageNum = document.getElementById("pageNum");
+  var secName = document.getElementById("secName");
+  var btnBack = document.getElementById("btnBack");
+  var btnNext = document.getElementById("btnNext");
+
+  function fit(){
+    var app = document.getElementById("app");
+    var s = Math.min(window.innerWidth/app.offsetWidth, window.innerHeight/app.offsetHeight);
+    app.style.transform = "scale(" + s + ")";
+  }
+  window.addEventListener("resize", fit);
+
+  var curAudio = null;
+  function play(src){
+    if(!src) return;
+    if(curAudio){ try{ curAudio.pause(); curAudio.currentTime = 0; }catch(e){} }
+    curAudio = new Audio(src);
+    curAudio.play().catch(function(){});
+  }
+
+  function show(i){
+    if(i < 0 || i >= slides.length) return;
+    slides[cur].classList.remove("active");
+    cur = i;
+    slides[cur].classList.add("active");
+    pageNum.textContent = (cur+1) + " / " + slides.length;
+    secName.textContent = slides[cur].getAttribute("data-sec") || "";
+    btnBack.disabled = (cur === 0);
+    btnNext.disabled = (cur === slides.length - 1);
+    if(curAudio){ try{ curAudio.pause(); }catch(e){} }
+  }
+  btnBack.addEventListener("click", function(){ show(cur-1); });
+  btnNext.addEventListener("click", function(){ show(cur+1); });
+  document.addEventListener("keydown", function(e){
+    var t = e.target;
+    if(t && (t.tagName === "TEXTAREA" || t.tagName === "INPUT" || t.isContentEditable)) return;
+    if(e.key === "ArrowLeft") show(cur-1);
+    else if(e.key === "ArrowRight") show(cur+1);
+    else if(e.key === "f" || e.key === "F"){
+      if(!document.fullscreenElement){
+        document.documentElement.requestFullscreen().catch(function(){});
+      }else{
+        document.exitFullscreen();
+      }
+    }
+  });
+
+  /* generic audio buttons */
+  Array.prototype.forEach.call(document.querySelectorAll(".snd, .wchip, .wcard, .schip, .sound-tag"), function(el){
+    el.addEventListener("click", function(ev){
+      ev.stopPropagation();
+      var src = el.getAttribute("data-audio");
+      if(src) play(src);
+      if(el.classList.contains("wchip") && el.getAttribute("data-word")){
+        var bar = el.closest(".sent-bar");
+        if(bar){
+          var frame = bar.querySelector(".blank");
+          if(frame) frame.textContent = el.getAttribute("data-word");
+        }
+      }
+    });
+  });
+
+  /* learn pages: tap card to hear word */
+  Array.prototype.forEach.call(document.querySelectorAll(".vcard"), function(card){
+    card.addEventListener("click", function(){ play(card.getAttribute("data-audio")); });
+  });
+
+  /* pack game */
+  var bagzone = document.getElementById("bagzone");
+  var gitems = Array.prototype.slice.call(document.querySelectorAll(".gitem"));
+  var packedCount = 0;
+  var countOut = document.querySelector(".pack-count b");
+  var stars = document.getElementById("stars");
+  function packItem(item){
+    if(item.classList.contains("packed")) return;
+    item.classList.add("packed");
+    play("assets/audio/sent_" + item.getAttribute("data-word") + ".mp3?v=20260813d");
+    packedCount++;
+    countOut.textContent = packedCount;
+    if(packedCount === 7){
+      setTimeout(function(){ stars.classList.add("show"); }, 350);
+    }
+  }
+  gitems.forEach(function(item){
+    item.addEventListener("click", function(){ packItem(item); });
+    item.addEventListener("dragstart", function(ev){
+      ev.dataTransfer.setData("text/plain", item.getAttribute("data-word"));
+      ev.dataTransfer.effectAllowed = "move";
+      window.__packItem = item;
+    });
+  });
+  bagzone.addEventListener("dragover", function(ev){
+    ev.preventDefault(); bagzone.classList.add("over");
+  });
+  bagzone.addEventListener("dragleave", function(){ bagzone.classList.remove("over"); });
+  bagzone.addEventListener("drop", function(ev){
+    ev.preventDefault(); bagzone.classList.remove("over");
+    var item = window.__packItem;
+    if(item) packItem(item);
+  });
+
+  /* unpack: listen & click */
+  var WORDS = ["cap","bag","mat","map","pan","net","pen"];
+  var remaining = WORDS.slice();
+  var currentWord = null;
+  var listenBig = document.getElementById("listenBig");
+  listenBig.addEventListener("click", function(){
+    if(remaining.length === 0){
+      currentWord = null;
+      listenBig.innerHTML = "🎉 All checked!";
+      return;
+    }
+    currentWord = remaining[Math.floor(Math.random()*remaining.length)];
+    play("assets/audio/word_" + currentWord + ".mp3?v=20260813d");
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".ucard"), function(card){
+    card.addEventListener("click", function(){
+      if(card.classList.contains("right")) return;
+      if(currentWord && card.getAttribute("data-word") === currentWord){
+        card.classList.add("right");
+        remaining = remaining.filter(function(w){ return w !== currentWord; });
+        currentWord = null;
+        if(remaining.length === 0) listenBig.innerHTML = "🎉 All checked!";
+      }else{
+        card.classList.add("shake");
+        setTimeout(function(){ card.classList.remove("shake"); }, 500);
+      }
+    });
+  });
+
+  /* say sentence page */
+  var sayScore = 0;
+  var sayScoreOut = document.querySelector(".say-score b");
+  var sayItemImg = document.querySelector("#sayItem img");
+  var sayWord = "cap";
+  document.getElementById("sayItem").addEventListener("click", function(){
+    play("assets/audio/sent_" + sayWord + ".mp3?v=20260813d");
+  });
+  document.getElementById("nextItem").addEventListener("click", function(){
+    var next = WORDS[Math.floor(Math.random()*WORDS.length)];
+    sayWord = next;
+    sayItemImg.src = "assets/" + next + ".png?v=20260813d";
+  });
+  document.querySelector(".jok2").addEventListener("click", function(){
+    sayScore++; sayScoreOut.textContent = sayScore;
+  });
+  document.querySelector(".jno2").addEventListener("click", function(){
+    sayScore = Math.max(0, sayScore-1); sayScoreOut.textContent = sayScore;
+  });
+
+  /* mini challenge: say it */
+  var chalWords = ["cap","bag","mat","map","pan","net","pen"].sort(function(){ return Math.random()-0.5; }).slice(0,3);
+  var chalIdx = 0;
+  var chalImg = document.querySelector("#chalItem img");
+  var chalSlideEl = document.getElementById("chalItem").closest(".slide");
+  var chalStars = chalSlideEl.querySelectorAll(".st");
+  var chalBanner = document.getElementById("chalBanner");
+  function chalShow(){ chalImg.src = "assets/" + chalWords[chalIdx] + ".png?v=20260813d"; }
+  chalShow();
+  document.getElementById("chalItem").addEventListener("click", function(){
+    play("assets/audio/sent_" + chalWords[chalIdx] + ".mp3?v=20260813d");
+  });
+  document.getElementById("chalOk").addEventListener("click", function(){
+    if(chalIdx >= chalWords.length) return;
+    chalStars[chalIdx].classList.add("lit");
+    chalIdx++;
+    if(chalIdx >= chalWords.length){
+      chalBanner.classList.add("show");
+    }else{
+      chalShow();
+    }
+  });
+  document.getElementById("chalNo").addEventListener("click", function(){
+    var item = document.getElementById("chalItem");
+    item.classList.add("shake");
+    setTimeout(function(){ item.classList.remove("shake"); }, 500);
+  });
+
+  /* sound sort game */
+  Array.prototype.forEach.call(document.querySelectorAll(".slide.ssort"), function(slide){
+    var placed = 0, total = 7;
+    var chips = slide.querySelectorAll(".schip2");
+    var boxes = slide.querySelectorAll(".sbox");
+    var banner = slide.querySelector(".sort-banner");
+    var starEls = slide.querySelectorAll(".st");
+    function tryPlace(chip, box){
+      if(chip.classList.contains("inbox")) return;
+      if(chip.getAttribute("data-sound") === box.getAttribute("data-sound")){
+        chip.classList.remove("sel");
+        chip.classList.add("inbox");
+        chip.setAttribute("draggable","false");
+        box.querySelector(".dz").appendChild(chip);
+        play("assets/audio/word_" + chip.getAttribute("data-word") + ".mp3?v=20260813d");
+        placed++;
+        var litCount = Math.floor(placed * starEls.length / total);
+        Array.prototype.forEach.call(starEls, function(s, i){ s.classList.toggle("lit", i < litCount); });
+        if(placed === total) banner.classList.add("show");
+      }else{
+        box.classList.add("shake");
+        chip.classList.add("shake");
+        setTimeout(function(){
+          box.classList.remove("shake"); chip.classList.remove("shake");
+        }, 500);
+      }
+    }
+    Array.prototype.forEach.call(chips, function(chip){
+      chip.addEventListener("dragstart", function(ev){
+        ev.dataTransfer.setData("text/plain", chip.getAttribute("data-word"));
+        ev.dataTransfer.effectAllowed = "move";
+        window.__sortChip = chip;
+      });
+      chip.addEventListener("click", function(){
+        if(chip.classList.contains("inbox")) return;
+        var was = chip.classList.contains("sel");
+        Array.prototype.forEach.call(chips, function(c){ c.classList.remove("sel"); });
+        if(!was) chip.classList.add("sel");
+      });
+    });
+    Array.prototype.forEach.call(boxes, function(box){
+      box.addEventListener("dragover", function(ev){
+        ev.preventDefault(); box.classList.add("over");
+      });
+      box.addEventListener("dragleave", function(){ box.classList.remove("over"); });
+      box.addEventListener("drop", function(ev){
+        ev.preventDefault(); box.classList.remove("over");
+        var chip = window.__sortChip;
+        if(chip && slide.contains(chip)) tryPlace(chip, box);
+      });
+      box.addEventListener("click", function(){
+        var sel = slide.querySelector(".schip2.sel");
+        if(sel) tryPlace(sel, box);
+      });
+    });
+  });
+
+  /* ---------- v3.5 whack-a-mole ---------- */
+  Array.prototype.forEach.call(document.querySelectorAll(".slide.whack"), function(slide){
+    var words = slide.getAttribute("data-whack").split(",");
+    var total = parseInt(slide.getAttribute("data-rounds") || "4", 10);
+    var moles = Array.prototype.slice.call(slide.querySelectorAll(".mole"));
+    var stars = slide.querySelectorAll(".st");
+    var banner = slide.querySelector(".sort-banner");
+    var r = 0, current = null;
+    function deal(){
+      var pool = words.slice();
+      for(var i = pool.length - 1; i > 0; i--){
+        var j = Math.floor(Math.random()*(i+1)), t = pool[i]; pool[i] = pool[j]; pool[j] = t;
+      }
+      moles.forEach(function(m, k){
+        var w = pool[k % pool.length];
+        m.setAttribute("data-word", w);
+        m.classList.remove("up"); m.classList.remove("whacked");
+        m.querySelector("img").src = "assets/" + w + ".png?v=20260813d";
+      });
+      current = null;
+      moles.forEach(function(m, k){
+        setTimeout(function(){ m.classList.add("up"); }, 220 + k*140);
+      });
+    }
+    slide.querySelector(".wlisten").addEventListener("click", function(){
+      var shown = moles.map(function(m){ return m.getAttribute("data-word"); });
+      current = shown[Math.floor(Math.random()*shown.length)];
+      play("assets/audio/word_" + current + ".mp3?v=20260813d");
+    });
+    moles.forEach(function(m){
+      m.addEventListener("click", function(){
+        if(!m.classList.contains("up") || m.classList.contains("whacked")) return;
+        if(!current){
+          m.classList.add("shake");
+          setTimeout(function(){ m.classList.remove("shake"); }, 500);
+          return;
+        }
+        if(m.getAttribute("data-word") === current){
+          m.classList.add("whacked");
+          play("assets/audio/word_" + current + ".mp3?v=20260813d");
+          if(stars[r]) stars[r].classList.add("lit");
+          current = null; r++;
+          if(r >= total){
+            setTimeout(function(){ banner.classList.add("show"); }, 600);
+          }else{
+            setTimeout(function(){
+              moles.forEach(function(x){ x.classList.remove("up"); });
+              setTimeout(deal, 420);
+            }, 1100);
+          }
+        }else{
+          m.classList.remove("up");
+          setTimeout(function(){ m.classList.add("up"); }, 650);
+        }
+      });
+    });
+    deal();
+  });
+
+  /* ---------- v3.5 balloon pop ---------- */
+  Array.prototype.forEach.call(document.querySelectorAll(".slide.bpop"), function(slide){
+    var DATA = [["cap","a"],["bag","a"],["mat","a"],["map","a"],["pan","a"],["net","e"],["pen","e"]];
+    var COLORS = ["#E07A52","#E8B04B","#5B8DEF","#9B6BD3","#3FA796","#D2598C","#7A9E3F"];
+    var POS = [[4,6],[27,10],[50,4],[73,9],[14,50],[38,54],[62,48]];
+    var field = slide.querySelector(".bpop-field");
+    var stars = slide.querySelectorAll(".st");
+    var note = slide.querySelector(".bp-note");
+    var scoreOut = slide.querySelector(".bp-score b");
+    var banner = slide.querySelector(".sort-banner");
+    var round = 0, score = 0;
+    var targetOf = ["a","e"];
+    var notes = ["Round 1 · Pop the /æ/ balloons!","Round 2 · Pop the /e/ balloons!"];
+    DATA.forEach(function(d, i){
+      var b = document.createElement("button");
+      b.className = "bloon"; b.setAttribute("data-sound", d[1]); b.setAttribute("data-word", d[0]);
+      b.style.left = (POS[i][0] + Math.random()*4 - 2) + "%";
+      b.style.top = (POS[i][1] + Math.random()*6 - 3) + "%";
+      b.style.animationDuration = (2.4 + Math.random()*1.4) + "s";
+      b.style.animationDelay = (-Math.random()*2) + "s";
+      b.innerHTML = '<div class="bl-body" style="background:' + COLORS[i % COLORS.length] + '">' +
+        '<img src="assets/' + d[0] + '.png?v=20260813d" alt=""><span>' + d[0] + "</span></div>";
+      b.addEventListener("click", function(){
+        if(b.classList.contains("pop")) return;
+        if(b.getAttribute("data-sound") === targetOf[round]){
+          b.classList.add("pop");
+          play("assets/audio/word_" + d[0] + ".mp3?v=20260813d");
+          score++; scoreOut.textContent = score;
+          var leftToPop = field.querySelectorAll('.bloon[data-sound="' + targetOf[round] + '"]:not(.pop)').length;
+          if(leftToPop === 0){
+            if(stars[round]) stars[round].classList.add("lit");
+            if(round === 0){
+              round = 1;
+              note.textContent = notes[1];
+            }else{
+              setTimeout(function(){ banner.classList.add("show"); }, 500);
+            }
+          }
+        }else{
+          b.classList.add("shake");
+          setTimeout(function(){ b.classList.remove("shake"); }, 500);
+        }
+      });
+      field.appendChild(b);
+    });
+  });
+
+  /* ---------- v3.5 spin & say wheel ---------- */
+  Array.prototype.forEach.call(document.querySelectorAll(".slide.gowheel"), function(slide){
+    var gwWords = ["cap","bag","mat","map","pan","net","pen"];
+    var wheel = slide.querySelector("#gwheel");
+    var spinBtn = slide.querySelector("#gwSpin");
+    var stars = slide.querySelectorAll(".st");
+    var banner = slide.querySelector(".sort-banner");
+    var rot = 0, spinning = false, score = 0;
+    spinBtn.addEventListener("click", function(){
+      if(spinning || score >= 3) return;
+      spinning = true; spinBtn.disabled = true;
+      Array.prototype.forEach.call(wheel.querySelectorAll(".gseg"), function(s){ s.classList.remove("hit"); });
+      var k = Math.floor(Math.random()*7);
+      var base = Math.ceil((rot+1)/360)*360 + 360*4;
+      rot = base + (360 - k*51.4286) + (Math.random()*28 - 14);
+      wheel.style.transform = "rotate(" + rot + "deg)";
+      setTimeout(function(){
+        spinning = false; spinBtn.disabled = false;
+        var segs = wheel.querySelectorAll(".gseg");
+        if(segs[k]) segs[k].classList.add("hit");
+        play("assets/audio/word_" + gwWords[k] + ".mp3?v=20260813d");
+      }, 4400);
+    });
+    slide.querySelector(".gw-ok").addEventListener("click", function(){
+      if(score >= 3) return;
+      if(stars[score]) stars[score].classList.add("lit");
+      score++;
+      if(score >= 3) banner.classList.add("show");
+    });
+    slide.querySelector(".gw-no").addEventListener("click", function(){
+      var bb = slide.querySelector(".gw-bubble");
+      bb.classList.add("shake");
+      setTimeout(function(){ bb.classList.remove("shake"); }, 500);
+    });
+  });
+
+  /* feedback stars */
+  Array.prototype.forEach.call(document.querySelectorAll(".fb-stars"), function(group){
+    var stars = group.querySelectorAll(".fst");
+    Array.prototype.forEach.call(stars, function(st, idx){
+      st.addEventListener("click", function(){
+        Array.prototype.forEach.call(stars, function(s, i){
+          s.classList.toggle("lit", i <= idx);
+        });
+      });
+    });
+  });
+
+  show(0);
+  fit();
+})();
+</script>
+</body>
+</html>
